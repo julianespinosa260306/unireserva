@@ -55,6 +55,16 @@ npm run dev
 
 Para servir todo desde el puerto 3000, ejecuta `npm run build` en `frontend` y luego `JWT_SECRET=un-secreto-largo npm start` en `backend`. Las variables disponibles están en `.env.example`.
 
+### Pruebas de extremo a extremo (Cypress)
+
+`frontend/cypress/e2e/demo.cy.js` recorre los 4 pasos de la demostración del incremento: inicio de sesión, alta en el catálogo, búsqueda y validaciones de fecha. El CI las ejecuta en el job E2E y guarda las capturas como artefacto. En local:
+
+```bash
+cd frontend && npm run build
+cd ../backend && JWT_SECRET=un-secreto-largo npm start   # deja la API corriendo
+cd ../frontend && npm run test:e2e                       # en otra terminal
+```
+
 ### Con PostgreSQL
 
 Requisito: PostgreSQL 16. Con Docker se puede levantar así:

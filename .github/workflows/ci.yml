@@ -69,6 +69,9 @@ jobs:
   frontend:
     name: Frontend (formato y compilación)
     runs-on: ubuntu-latest
+    env:
+      # This job does not run Cypress, so it skips downloading its binary.
+      CYPRESS_INSTALL_BINARY: 0
     defaults:
       run:
         working-directory: frontend
@@ -87,3 +90,45 @@ jobs:
         run: npm test
       - name: Compilar con Vite
         run: npm run build
+
+  e2e:
+    name: E2E (Cypress, 4 pasos de la demostración)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          # Cypress 16 requires Node 22 or later.
+          node-version: 22
+      - name: Instalar el backend y el frontend
+        run: |
+          npm ci --prefix backend
+          npm ci --prefix frontend
+      - name: Compilar el frontend
+        run: npm run build --prefix frontend
+      - name: Levantar la API con el frontend compilado
+        env:
+          JWT_SECRET: solo-para-ci
+        run: |
+          node backend/src/server.js > api.log 2>&1 &
+          for attempt in $(seq 1 30); do
+            curl -sf http://127.0.0.1:3000/api/v1/health && exit 0
+            sleep 1
+          done
+          cat api.log
+          exit 1
+      - name: Correr Cypress
+        uses: cypress-io/github-action@v6
+        with:
+          working-directory: frontend
+          install: false
+      - name: Registro de la API
+        if: failure()
+        run: cat api.log
+      - name: Guardar las capturas de Cypress
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: capturas-cypress
+          path: frontend/cypress/screenshots
+          if-no-files-found: ignore
