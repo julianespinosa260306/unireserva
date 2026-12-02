@@ -3,6 +3,7 @@ import Alert from '../components/Alert.jsx';
 import Field from '../components/Field.jsx';
 import { api } from '../api.js';
 import { longDate, nextServiceDay, timeOptions, todayString } from '../dates.js';
+import { changeFilter, finishSearch, initialSearch, typeClass } from '../search-state.js';
 
 const TYPES = ['Cubículo', 'Sala', 'Laboratorio'];
 const CAPACITIES = [1, 2, 4, 6, 8, 10, 20, 30];
@@ -11,32 +12,29 @@ const ENDS = timeOptions(7.5, 21);
 
 /** Search screen (HU-02), based on screen 2 of the approved prototype. */
 export default function SearchPage({ token, onSessionExpired }) {
-  const [filters, setFilters] = useState({
-    date: nextServiceDay(),
-    start: '10:00',
-    end: '12:00',
-    type: '',
-    capacity: '4',
-  });
-  const [result, setResult] = useState(null);
-  const [error, setError] = useState('');
+  const [search, setSearch] = useState(() => initialSearch(nextServiceDay()));
   const [loading, setLoading] = useState(false);
+  const { filters, result, error } = search;
 
   const pastDate = filters.date < todayString();
-  const update = (name) => (event) => setFilters({ ...filters, [name]: event.target.value });
+  // Changing any filter clears the alert and the results of the previous search (UR-42).
+  const update = (name) => (event) => {
+    const { value } = event.target;
+    setSearch((state) => changeFilter(state, name, value));
+  };
 
   const handleSearch = async (event) => {
     event.preventDefault();
-    setError('');
+    const requested = filters;
+    setSearch((state) => ({ ...state, error: '' }));
     setLoading(true);
     try {
-      const query = new URLSearchParams(Object.entries(filters).filter(([, value]) => value));
+      const query = new URLSearchParams(Object.entries(requested).filter(([, value]) => value));
       const spaces = await api(`/spaces/available?${query}`, { token });
-      setResult({ spaces, filters });
+      setSearch((state) => finishSearch(state, requested, { spaces }));
     } catch (requestError) {
       if (requestError.status === 401) onSessionExpired();
-      setError(requestError.message);
-      setResult(null);
+      setSearch((state) => finishSearch(state, requested, { error: requestError.message }));
     } finally {
       setLoading(false);
     }
@@ -116,14 +114,15 @@ function Results({ spaces, filters }) {
       </p>
       <div className="cards">
         {spaces.map((space) => (
-          <article key={space.id} className="card space-card">
+          <article key={space.id} className={`card space-card ${typeClass(space.type)}`}>
             <div className="space-card-head">
               <h3>{space.name}</h3>
               <span className="badge badge-ok">Disponible</span>
             </div>
-            <p className="muted">
-              {space.type} · Capacidad: {space.capacity} personas
+            <p>
+              <span className={`badge badge-type ${typeClass(space.type)}`}>{space.type}</span>
             </p>
+            <p className="muted">Capacidad: {space.capacity} personas</p>
             <p className="muted">Equipamiento: {space.equipment.join(', ') || 'sin registro'}</p>
             <div className="space-card-foot">
               <span>
