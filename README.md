@@ -29,7 +29,7 @@ docs/         Prototipo de alta fidelidad y documentación
 
 | Historia | Qué incluye |
 |---|---|
-| HU-01 Iniciar sesión | `POST /api/v1/auth/login` con dominio institucional, contraseña con scrypt y token JWT (HS256); pantalla de inicio de sesión. |
+| HU-01 Iniciar sesión | `POST /api/v1/auth/login` con dominio institucional, contraseña con bcrypt y token JWT (HS256); pantalla de inicio de sesión. |
 | HU-02 Consultar espacios | `GET /api/v1/spaces/available` con fecha, horario, tipo y capacidad; excluye reservaciones y bloqueos; pantalla Buscar espacios. |
 | HU-06 Registrar y editar espacios | `GET`, `POST` y `PUT /api/v1/spaces` (alta y edición solo para el rol encargado); pantalla Catálogo de espacios. |
 
@@ -45,7 +45,7 @@ cd backend
 npm install
 npm test          # pruebas con cobertura (mínimo 70 % en services/)
 npm run lint      # ESLint (guía Airbnb)
-npm start
+JWT_SECRET=un-secreto-largo npm start   # sin JWT_SECRET el servidor no arranca
 
 # 2) Interfaz en http://localhost:5173 (en otra terminal)
 cd frontend
@@ -53,7 +53,7 @@ npm install
 npm run dev
 ```
 
-Para servir todo desde el puerto 3000, ejecuta `npm run build` en `frontend` y luego `npm start` en `backend`.
+Para servir todo desde el puerto 3000, ejecuta `npm run build` en `frontend` y luego `JWT_SECRET=un-secreto-largo npm start` en `backend`. Las variables disponibles están en `.env.example`.
 
 ### Cuentas de prueba
 

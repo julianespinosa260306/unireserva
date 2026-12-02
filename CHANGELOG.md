@@ -15,3 +15,17 @@ Todas las versiones siguen [Versionado Semántico](https://semver.org/lang/es/).
 - Estructura inicial del repositorio, plantilla de Pull Request y flujo de CI.
 - Endpoint `GET /api/v1/health` con su prueba de integración.
 - Prototipo de alta fidelidad (6 pantallas) en `docs/prototipo`.
+
+### Cambiado
+
+- Archivos del backend en kebab-case y CI con tres jobs: convenciones (nombres de archivo y mensajes de commit), backend y frontend (UR-36).
+- Las contraseñas usan bcrypt asíncrono en lugar de scrypt síncrono (UR-35).
+
+### Corregido
+
+- El inicio de sesión ya no bloquea el servidor: con 10 inicios de sesión simultáneos la búsqueda llegaba a 4.9 s (UR-44).
+- `.env.example` usaba `INSTITUTIONAL_DOMAIN`; la API lee `INSTITUTIONAL_DOMAINS` (UR-45).
+
+### Seguridad
+
+- El servidor no arranca sin `JWT_SECRET` fuera de las pruebas (UR-35).
