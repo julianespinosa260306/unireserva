@@ -50,7 +50,13 @@ export default function SearchPage({ token, onSessionExpired }) {
       </div>
       <form className="card filters" onSubmit={handleSearch}>
         <Field label="Fecha" htmlFor="date" error={pastDate ? 'Seleccione una fecha vigente' : ''}>
-          <input id="date" type="date" min={todayString()} value={filters.date} onChange={update('date')} />
+          <input
+            id="date"
+            type="date"
+            min={todayString()}
+            value={filters.date}
+            onChange={update('date')}
+          />
         </Field>
         <Field label="Hora de inicio" htmlFor="start">
           <select id="start" value={filters.start} onChange={update('start')}>
@@ -123,7 +129,12 @@ function Results({ spaces, filters }) {
               <span>
                 {filters.start} – {filters.end}
               </span>
-              <button type="button" className="button" disabled title="Se habilita en el Sprint 2 (HU-03)">
+              <button
+                type="button"
+                className="button"
+                disabled
+                title="Se habilita en el Sprint 2 (HU-03)"
+              >
                 Reservar
               </button>
             </div>

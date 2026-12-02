@@ -1,8 +1,8 @@
 const { Router: createRouter } = require('express');
 const handle = require('./handle');
 const { requireAuth, requireRole } = require('../middleware/auth');
-const { listSpaces, createSpace, updateSpace } = require('../services/spaceService');
-const { findAvailable } = require('../services/availabilityService');
+const { listSpaces, createSpace, updateSpace } = require('../services/space-service');
+const { findAvailable } = require('../services/availability-service');
 
 /**
  * Catalog (HU-06) and availability (HU-02) routes, mounted at /api/v1/spaces.

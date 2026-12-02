@@ -15,7 +15,13 @@
   --bg: #f4f6f9;
   --gray-light: #eef1f4;
   --radius: 10px;
-  font-family: 'Segoe UI', system-ui, -apple-system, Roboto, Arial, sans-serif;
+  font-family:
+    'Segoe UI',
+    system-ui,
+    -apple-system,
+    Roboto,
+    Arial,
+    sans-serif;
   color: var(--ink);
   background: var(--bg);
 }

@@ -4,7 +4,11 @@ export default function Field({ label, htmlFor, error, hint, children, className
     <div className={`field ${error ? 'field-error' : ''} ${className}`}>
       <label htmlFor={htmlFor}>{label}</label>
       {children}
-      {error ? <p className="field-message">{error}</p> : hint && <p className="field-hint">{hint}</p>}
+      {error ? (
+        <p className="field-message">{error}</p>
+      ) : (
+        hint && <p className="field-hint">{hint}</p>
+      )}
     </div>
   );
 }

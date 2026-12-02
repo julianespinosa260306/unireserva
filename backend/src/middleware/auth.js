@@ -1,5 +1,5 @@
-const AppError = require('../utils/AppError');
-const { verifyToken } = require('../services/tokenService');
+const AppError = require('../utils/app-error');
+const { verifyToken } = require('../services/token-service');
 
 /**
  * Requires a valid Bearer token and stores its payload in req.user.

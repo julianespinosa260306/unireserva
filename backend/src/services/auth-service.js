@@ -1,7 +1,7 @@
 const config = require('../config');
-const AppError = require('../utils/AppError');
-const { verifyPassword } = require('./passwordService');
-const { createToken } = require('./tokenService');
+const AppError = require('../utils/app-error');
+const { verifyPassword } = require('./password-service');
+const { createToken } = require('./token-service');
 
 const MESSAGES = {
   missing: 'Ingresa tu correo y tu contraseña',

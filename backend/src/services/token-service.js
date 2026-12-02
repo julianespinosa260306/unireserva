@@ -1,6 +1,6 @@
 const crypto = require('crypto');
 const config = require('../config');
-const AppError = require('../utils/AppError');
+const AppError = require('../utils/app-error');
 
 const HEADER = { alg: 'HS256', typ: 'JWT' };
 const INVALID = 'Tu sesión no es válida; inicia sesión de nuevo';

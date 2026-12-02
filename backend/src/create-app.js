@@ -1,10 +1,10 @@
 const fs = require('fs');
 const path = require('path');
 const express = require('express');
-const authRoutes = require('./routes/authRoutes');
-const spaceRoutes = require('./routes/spaceRoutes');
-const errorHandler = require('./middleware/errorHandler');
-const { createStore } = require('./repositories/memoryStore');
+const authRoutes = require('./routes/auth-routes');
+const spaceRoutes = require('./routes/space-routes');
+const errorHandler = require('./middleware/error-handler');
+const { createStore } = require('./repositories/memory-store');
 const { createSeed } = require('./data/seed');
 const { toDateString } = require('./utils/time');
 

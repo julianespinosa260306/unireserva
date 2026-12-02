@@ -7,7 +7,11 @@ const TYPES = ['Cubículo', 'Sala', 'Laboratorio'];
 const EMPTY_FORM = { id: null, name: '', type: '', capacity: '', equipment: '' };
 const REQUIRED = ['name', 'type', 'capacity'];
 
-const toForm = (space) => ({ ...space, capacity: String(space.capacity), equipment: space.equipment.join(', ') });
+const toForm = (space) => ({
+  ...space,
+  capacity: String(space.capacity),
+  equipment: space.equipment.join(', '),
+});
 
 /** Catalog screen for the space manager (HU-06), based on screen 5 of the prototype. */
 export default function CatalogPage({ token, onSessionExpired }) {
@@ -51,7 +55,12 @@ export default function CatalogPage({ token, onSessionExpired }) {
     }
     setSaving(true);
     try {
-      const body = { name: form.name, type: form.type, capacity: form.capacity, equipment: form.equipment };
+      const body = {
+        name: form.name,
+        type: form.type,
+        capacity: form.capacity,
+        equipment: form.equipment,
+      };
       const path = form.id ? `/spaces/${form.id}` : '/spaces';
       const saved = await api(path, { method: form.id ? 'PUT' : 'POST', token, body });
       await loadSpaces();
@@ -117,7 +126,12 @@ export default function CatalogPage({ token, onSessionExpired }) {
           <Alert>{error}</Alert>
           <Alert type="success">{success}</Alert>
           <Field label="Nombre *" htmlFor="name" error={fieldError('name')}>
-            <input id="name" value={form.name} onChange={update('name')} placeholder="Cubículo C-120" />
+            <input
+              id="name"
+              value={form.name}
+              onChange={update('name')}
+              placeholder="Cubículo C-120"
+            />
           </Field>
           <div className="form-row">
             <Field label="Tipo *" htmlFor="space-type" error={fieldError('type')}>
@@ -129,7 +143,13 @@ export default function CatalogPage({ token, onSessionExpired }) {
               </select>
             </Field>
             <Field label="Capacidad *" htmlFor="capacity" error={fieldError('capacity')}>
-              <input id="capacity" type="number" min="1" value={form.capacity} onChange={update('capacity')} />
+              <input
+                id="capacity"
+                type="number"
+                min="1"
+                value={form.capacity}
+                onChange={update('capacity')}
+              />
             </Field>
           </div>
           <Field label="Equipamiento" htmlFor="equipment" hint="Separa cada elemento con una coma.">

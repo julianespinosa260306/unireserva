@@ -1,4 +1,4 @@
-const { hashPassword } = require('../services/passwordService');
+const { hashPassword } = require('../services/password-service');
 const { addDays, weekdayOf } = require('../utils/time');
 
 /** Password of the demo accounts. Test data only; never use real accounts. */

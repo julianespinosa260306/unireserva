@@ -1,4 +1,4 @@
-const spaceService = require('../../src/services/spaceService');
+const spaceService = require('../../src/services/space-service');
 const { buildStore, errorOf } = require('../helpers');
 
 const { createSpace, updateSpace, listSpaces, MESSAGES } = spaceService;
