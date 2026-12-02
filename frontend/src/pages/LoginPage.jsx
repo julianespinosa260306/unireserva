@@ -99,7 +99,9 @@ export default function LoginPage({ onLogin }) {
             <button
               type="button"
               className="link"
-              onClick={() => setNotice('Para recuperar tu contraseña acude a la mesa de ayuda de ITSON.')}
+              onClick={() =>
+                setNotice('Para recuperar tu contraseña acude a la mesa de ayuda de ITSON.')
+              }
             >
               ¿Olvidaste tu contraseña?
             </button>
