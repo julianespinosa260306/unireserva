@@ -98,18 +98,33 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
-      - name: Instalar el backend
-        run: npm ci --prefix backend
-      - name: Compilar el frontend, levantar la API y correr Cypress
-        uses: cypress-io/github-action@v6
+          # Cypress 16 requires Node 22 or later.
+          node-version: 22
+      - name: Instalar el backend y el frontend
+        run: |
+          npm ci --prefix backend
+          npm ci --prefix frontend
+      - name: Compilar el frontend
+        run: npm run build --prefix frontend
+      - name: Levantar la API con el frontend compilado
         env:
           JWT_SECRET: solo-para-ci
+        run: |
+          node backend/src/server.js > api.log 2>&1 &
+          for attempt in $(seq 1 30); do
+            curl -sf http://127.0.0.1:3000/api/v1/health && exit 0
+            sleep 1
+          done
+          cat api.log
+          exit 1
+      - name: Correr Cypress
+        uses: cypress-io/github-action@v6
         with:
           working-directory: frontend
-          build: npm run build
-          start: node ../backend/src/server.js
-          wait-on: http://localhost:3000/api/v1/health
+          install: false
+      - name: Registro de la API
+        if: failure()
+        run: cat api.log
       - name: Guardar las capturas de Cypress
         if: always()
         uses: actions/upload-artifact@v4
