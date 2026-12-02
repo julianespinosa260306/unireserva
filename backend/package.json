@@ -7,7 +7,8 @@
   "scripts": {
     "start": "node src/server.js",
     "lint": "eslint src tests",
-    "format:check": "prettier --check \"src/**/*.js\" \"tests/**/*.js\"",
+    "format": "prettier --write \"src/**/*.js\" \"tests/**/*.js\"",
+    "format:check": "prettier --check \"src/**/*.js\" \"tests/**/*.js\" || (npm run format && git --no-pager diff && exit 1)",
     "test": "jest --coverage"
   },
   "dependencies": {
@@ -27,6 +28,14 @@
     "collectCoverageFrom": [
       "src/**/*.js",
       "!src/server.js"
-    ]
+    ],
+    "coverageThreshold": {
+      "./src/services/": {
+        "statements": 70,
+        "branches": 70,
+        "functions": 70,
+        "lines": 70
+      }
+    }
   }
 }

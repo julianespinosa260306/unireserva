@@ -6,6 +6,12 @@ Todas las versiones siguen [Versionado Semántico](https://semver.org/lang/es/).
 
 ### Agregado
 
+- HU-01: inicio de sesión con correo institucional (`POST /api/v1/auth/login`), mensajes de CA-01.2 y CA-01.3, y pantalla de inicio de sesión.
+- HU-02: búsqueda de espacios disponibles por fecha, horario, tipo y capacidad (`GET /api/v1/spaces/available`), mensajes de CA-02.2 a CA-02.4 y pantalla Buscar espacios.
+- HU-06: catálogo de espacios con alta y edición para el rol encargado (`/api/v1/spaces`), validaciones de CA-06.1 a CA-06.4 y pantalla Catálogo de espacios.
+- Datos semilla en memoria: 4 usuarios (uno por rol), 10 espacios, reservaciones y un bloqueo.
+- Pruebas unitarias y de integración con umbral de cobertura de 70 % en `services/`.
+- Interfaz web en React con Vite.
 - Estructura inicial del repositorio, plantilla de Pull Request y flujo de CI.
 - Endpoint `GET /api/v1/health` con su prueba de integración.
 - Prototipo de alta fidelidad (6 pantallas) en `docs/prototipo`.

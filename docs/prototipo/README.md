@@ -1,6 +1,6 @@
 # Prototipo de alta fidelidad
 
-Las 6 pantallas aprobadas se documentan en el Avance 2 (Criterio 1). Los archivos de imagen se agregan a esta carpeta con los nombres de la tabla.
+Las 6 pantallas aprobadas por el Product Owner (versión v1.0, 24 de noviembre de 2026) se documentan en el Avance 2 (Criterio 1).
 
 | Archivo | Pantalla | Historias |
 |---|---|---|
