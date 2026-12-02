@@ -6,6 +6,7 @@ Todas las versiones siguen [Versionado Semántico](https://semver.org/lang/es/).
 
 ### Agregado
 
+- Pruebas de extremo a extremo con Cypress para los 4 pasos de la demostración; el CI las ejecuta en un job nuevo (UR-39).
 - Buscar espacios: cada tarjeta muestra el tipo de espacio con una etiqueta y un borde de color (UR-37).
 - PostgreSQL 16: migraciones en `backend/db/migrations`, comandos `npm run db:migrate` y `npm run db:seed`, y repositorio `pg-store` con la misma interfaz que el almacén en memoria. Con `DATABASE_URL` los datos se conservan al reiniciar el servidor (UR-34).
 - HU-01: inicio de sesión con correo institucional (`POST /api/v1/auth/login`), mensajes de CA-01.2 y CA-01.3, y pantalla de inicio de sesión.
