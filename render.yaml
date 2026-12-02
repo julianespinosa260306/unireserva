@@ -1,0 +1,32 @@
+# Staging de UniReserva en Render (S2-06, UR-38).
+# Se crea una sola vez desde el panel de Render: New > Blueprint > este repositorio.
+databases:
+  - name: unireserva-db
+    plan: free
+    postgresMajorVersion: '16'
+    databaseName: unireserva
+    user: unireserva
+
+services:
+  - type: web
+    name: unireserva-staging
+    runtime: node
+    plan: free
+    branch: develop
+    buildCommand: npm ci --prefix backend && npm ci --prefix frontend && npm run build --prefix frontend
+    # El plan gratuito no tiene preDeployCommand, así que las migraciones corren al arrancar.
+    # db:seed solo carga los datos semilla si la base no tiene usuarios.
+    startCommand: cd backend && npm run db:migrate && npm run db:seed && npm start
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: NODE_VERSION
+        value: '22'
+      - key: DATABASE_URL
+        fromDatabase:
+          name: unireserva-db
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true
+      # El build no corre Cypress; así no descarga su binario.
+      - key: CYPRESS_INSTALL_BINARY
+        value: '0'
