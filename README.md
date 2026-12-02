@@ -55,6 +55,16 @@ npm run dev
 
 Para servir todo desde el puerto 3000, ejecuta `npm run build` en `frontend` y luego `JWT_SECRET=un-secreto-largo npm start` en `backend`. Las variables disponibles están en `.env.example`.
 
+### Staging en Render
+
+`render.yaml` describe el ambiente de staging: un servicio web con la API y el frontend compilado, y una base PostgreSQL 16, ambos en el plan gratuito. Render despliega la rama `develop` cada vez que cambia.
+
+1. En el panel de Render: **New > Blueprint** y elegir este repositorio (la primera vez pide conectar GitHub).
+2. Render crea `unireserva-db` y `unireserva-staging`, genera `JWT_SECRET` y pasa `DATABASE_URL` al servicio.
+3. Al arrancar, el servicio corre `db:migrate` y `db:seed` (este solo carga datos si la base está vacía) y luego `npm start`.
+
+El plan gratuito apaga el servicio tras unos minutos sin uso; la primera petición después tarda en responder. Staging usa solo los datos semilla y las cuentas de prueba: nunca datos ni contraseñas reales.
+
 ### Pruebas de extremo a extremo (Cypress)
 
 `frontend/cypress/e2e/demo.cy.js` recorre los 4 pasos de la demostración del incremento: inicio de sesión, alta en el catálogo, búsqueda y validaciones de fecha. El CI las ejecuta en el job E2E y guarda las capturas como artefacto. En local:
