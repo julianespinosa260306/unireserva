@@ -1,5 +1,5 @@
 const config = require('../config');
-const AppError = require('../utils/AppError');
+const AppError = require('../utils/app-error');
 
 const MESSAGES = {
   required: 'Completa los campos obligatorios',

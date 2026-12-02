@@ -1,6 +1,6 @@
 const { Router: createRouter } = require('express');
 const handle = require('./handle');
-const { login } = require('../services/authService');
+const { login } = require('../services/auth-service');
 
 /**
  * Authentication routes (HU-01), mounted at /api/v1/auth.

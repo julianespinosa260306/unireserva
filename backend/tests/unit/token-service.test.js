@@ -1,4 +1,4 @@
-const { createToken, verifyToken } = require('../../src/services/tokenService');
+const { createToken, verifyToken } = require('../../src/services/token-service');
 const config = require('../../src/config');
 const { errorOf } = require('../helpers');
 

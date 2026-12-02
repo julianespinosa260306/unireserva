@@ -1,4 +1,4 @@
-const { hashPassword, verifyPassword } = require('../../src/services/passwordService');
+const { hashPassword, verifyPassword } = require('../../src/services/password-service');
 
 describe('passwordService', () => {
   it('does not store the plain password and verifies it later', () => {

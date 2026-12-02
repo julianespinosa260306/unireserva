@@ -1,5 +1,5 @@
-const { login, isInstitutionalEmail, MESSAGES } = require('../../src/services/authService');
-const { verifyToken } = require('../../src/services/tokenService');
+const { login, isInstitutionalEmail, MESSAGES } = require('../../src/services/auth-service');
+const { verifyToken } = require('../../src/services/token-service');
 const { EMAILS, DEMO_PASSWORD, buildStore, errorOf } = require('../helpers');
 
 const store = buildStore('2026-12-02');

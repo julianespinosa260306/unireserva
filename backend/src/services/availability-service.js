@@ -1,5 +1,5 @@
 const config = require('../config');
-const AppError = require('../utils/AppError');
+const AppError = require('../utils/app-error');
 const { toMinutes, isValidDate, toDateString, weekdayOf, overlaps } = require('../utils/time');
 
 const MESSAGES = {

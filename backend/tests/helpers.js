@@ -1,6 +1,6 @@
 const request = require('supertest');
-const createApp = require('../src/createApp');
-const { createStore } = require('../src/repositories/memoryStore');
+const createApp = require('../src/create-app');
+const { createStore } = require('../src/repositories/memory-store');
 const { createSeed, nextServiceDay, DEMO_PASSWORD } = require('../src/data/seed');
 const { toDateString } = require('../src/utils/time');
 

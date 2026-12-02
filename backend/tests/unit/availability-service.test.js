@@ -1,4 +1,4 @@
-const { findAvailable, MESSAGES } = require('../../src/services/availabilityService');
+const { findAvailable, MESSAGES } = require('../../src/services/availability-service');
 const { buildStore, createSeed, createStore, errorOf } = require('../helpers');
 
 // Wednesday, December 2, 2026 at 09:00. The seed reservations are on Thursday, December 3.
