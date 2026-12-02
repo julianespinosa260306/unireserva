@@ -14,10 +14,12 @@ const spaceRoutes = (store) => {
   const onlyManager = requireRole('encargado');
   const create = (req) => createSpace(store, req.body || {});
   const update = (req) => updateSpace(store, Number(req.params.id), req.body || {});
+  const list = () => listSpaces(store);
+  const search = (req) => findAvailable(store, req.query);
 
   router.use(requireAuth);
-  router.get('/', handle(200, () => listSpaces(store)));
-  router.get('/available', handle(200, (req) => findAvailable(store, req.query)));
+  router.get('/', handle(200, list));
+  router.get('/available', handle(200, search));
   router.post('/', onlyManager, handle(201, create));
   router.put('/:id', onlyManager, handle(200, update));
   return router;

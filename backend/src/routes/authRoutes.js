@@ -9,7 +9,9 @@ const { login } = require('../services/authService');
  */
 const authRoutes = (store) => {
   const router = createRouter();
-  router.post('/login', handle(200, (req) => login(store, req.body || {})));
+  const signIn = (req) => login(store, req.body || {});
+
+  router.post('/login', handle(200, signIn));
   return router;
 };
 
