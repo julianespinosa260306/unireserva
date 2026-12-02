@@ -25,15 +25,48 @@ frontend/     Interfaz web (React + Vite)
 docs/         Prototipo de alta fidelidad y documentación
 ```
 
-## Cómo ejecutar el backend
+## Incremento 1 (Sprint 1)
+
+| Historia | Qué incluye |
+|---|---|
+| HU-01 Iniciar sesión | `POST /api/v1/auth/login` con dominio institucional, contraseña con scrypt y token JWT (HS256); pantalla de inicio de sesión. |
+| HU-02 Consultar espacios | `GET /api/v1/spaces/available` con fecha, horario, tipo y capacidad; excluye reservaciones y bloqueos; pantalla Buscar espacios. |
+| HU-06 Registrar y editar espacios | `GET`, `POST` y `PUT /api/v1/spaces` (alta y edición solo para el rol encargado); pantalla Catálogo de espacios. |
+
+En este incremento los datos viven **en memoria** con datos semilla (`backend/src/data/seed.js`) y se reinician al detener el servidor. La migración a PostgreSQL está planeada para el Sprint 2.
+
+## Cómo ejecutarlo
+
+Requisitos: Node.js 20 o superior.
 
 ```bash
+# 1) API en http://localhost:3000
 cd backend
 npm install
-npm test          # pruebas con cobertura
+npm test          # pruebas con cobertura (mínimo 70 % en services/)
 npm run lint      # ESLint (guía Airbnb)
-npm start         # http://localhost:3000/api/v1/health
+npm start
+
+# 2) Interfaz en http://localhost:5173 (en otra terminal)
+cd frontend
+npm install
+npm run dev
 ```
+
+Para servir todo desde el puerto 3000, ejecuta `npm run build` en `frontend` y luego `npm start` en `backend`.
+
+### Cuentas de prueba
+
+Contraseña de todas: `UniReserva2026!` (datos de prueba, nunca cuentas reales).
+
+| Rol | Correo |
+|---|---|
+| Estudiante | ana.lopez@potros.itson.edu.mx |
+| Docente | jorge.valdez@itson.edu.mx |
+| Encargado de espacio | luis.ramos@itson.edu.mx |
+| Administrador | maria.soto@itson.edu.mx |
+
+Los datos semilla incluyen reservaciones y un bloqueo por mantenimiento en el siguiente día hábil, para comprobar que la búsqueda solo muestra espacios libres.
 
 ## Gestión del trabajo
 
