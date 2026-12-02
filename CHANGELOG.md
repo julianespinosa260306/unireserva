@@ -6,6 +6,7 @@ Todas las versiones siguen [Versionado Semántico](https://semver.org/lang/es/).
 
 ### Agregado
 
+- PostgreSQL 16: migraciones en `backend/db/migrations`, comandos `npm run db:migrate` y `npm run db:seed`, y repositorio `pg-store` con la misma interfaz que el almacén en memoria. Con `DATABASE_URL` los datos se conservan al reiniciar el servidor (UR-34).
 - HU-01: inicio de sesión con correo institucional (`POST /api/v1/auth/login`), mensajes de CA-01.2 y CA-01.3, y pantalla de inicio de sesión.
 - HU-02: búsqueda de espacios disponibles por fecha, horario, tipo y capacidad (`GET /api/v1/spaces/available`), mensajes de CA-02.2 a CA-02.4 y pantalla Buscar espacios.
 - HU-06: catálogo de espacios con alta y edición para el rol encargado (`/api/v1/spaces`), validaciones de CA-06.1 a CA-06.4 y pantalla Catálogo de espacios.
@@ -20,6 +21,7 @@ Todas las versiones siguen [Versionado Semántico](https://semver.org/lang/es/).
 
 - Archivos del backend en kebab-case y CI con tres jobs: convenciones (nombres de archivo y mensajes de commit), backend y frontend (UR-36).
 - Las contraseñas usan bcrypt asíncrono en lugar de scrypt síncrono (UR-35).
+- El almacén de datos y los servicios de espacios y disponibilidad son asíncronos; el CI ejecuta las pruebas del backend contra un servicio `postgres:16` (UR-34).
 
 ### Corregido
 
