@@ -23,10 +23,10 @@ const isInstitutionalEmail = (email) => {
  * Authenticates a user with an institutional email and a password (HU-01).
  * @param {object} store Data store.
  * @param {{ email: string, password: string }} credentials Login form values.
- * @returns {{ token: string, user: object }} Token and public user data.
+ * @returns {Promise<{ token: string, user: object }>} Token and public user data.
  * @throws {AppError} 400 for missing data or a non-institutional email, 401 for wrong credentials.
  */
-const login = (store, { email, password }) => {
+const login = async (store, { email, password }) => {
   if (!email || !password) {
     throw new AppError(400, MESSAGES.missing, { fields: ['email', 'password'] });
   }
@@ -34,8 +34,8 @@ const login = (store, { email, password }) => {
   if (!isInstitutionalEmail(normalized)) {
     throw new AppError(400, MESSAGES.domain, { fields: ['email'] });
   }
-  const user = store.findUserByEmail(normalized);
-  if (!user || !verifyPassword(password, user.passwordHash)) {
+  const user = await store.findUserByEmail(normalized);
+  if (!user || !(await verifyPassword(password, user.passwordHash))) {
     throw new AppError(401, MESSAGES.credentials);
   }
   const { passwordHash, ...publicUser } = user;

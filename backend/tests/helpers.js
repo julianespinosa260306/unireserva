@@ -40,6 +40,16 @@ const errorOf = (action) => {
   return null;
 };
 
+/** Returns the error of a rejected promise, or null when it resolves. */
+const rejectionOf = async (action) => {
+  try {
+    await action();
+  } catch (error) {
+    return error;
+  }
+  return null;
+};
+
 module.exports = {
   EMAILS,
   DEMO_PASSWORD,
@@ -49,6 +59,7 @@ module.exports = {
   bearer,
   loginAs,
   errorOf,
+  rejectionOf,
   createSeed,
   createStore,
   nextServiceDay,

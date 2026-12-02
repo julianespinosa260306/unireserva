@@ -1,8 +1,16 @@
-const { hashPassword } = require('../services/password-service');
+const { hashPasswordSync } = require('../services/password-service');
 const { addDays, weekdayOf } = require('../utils/time');
 
 /** Password of the demo accounts. Test data only; never use real accounts. */
 const DEMO_PASSWORD = process.env.DEMO_PASSWORD || 'UniReserva2026!';
+
+let demoPasswordHash;
+
+/** bcrypt hash of the demo password, computed once per process. */
+const demoHash = () => {
+  demoPasswordHash = demoPasswordHash || hashPasswordSync(DEMO_PASSWORD);
+  return demoPasswordHash;
+};
 
 const USERS = [
   { id: 1, name: 'Ana López', email: 'ana.lopez@potros.itson.edu.mx', role: 'estudiante' },
@@ -59,7 +67,7 @@ const slot = (id, spaceId, date, start, end) => ({ id, spaceId, date, start, end
 const createSeed = (today) => {
   const day = nextServiceDay(today);
   return {
-    users: USERS.map((user) => ({ ...user, passwordHash: hashPassword(DEMO_PASSWORD) })),
+    users: USERS.map((user) => ({ ...user, passwordHash: demoHash() })),
     spaces: SPACES,
     reservations: [
       { ...slot(1, 2, day, '10:00', '12:00'), userId: 1, status: 'activa' },

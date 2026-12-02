@@ -12,6 +12,7 @@
     "test": "jest --coverage"
   },
   "dependencies": {
+    "bcrypt": "^6.0.0",
     "express": "^4.21.2"
   },
   "devDependencies": {
