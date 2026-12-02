@@ -466,6 +466,34 @@ select:focus-visible {
   font-size: 14px;
 }
 
+/* Type of space on the search cards (S2-05): a badge and the top border share a color. */
+.badge-type.type-cubicle {
+  background: var(--blue-light);
+  color: var(--blue-dark);
+}
+
+.badge-type.type-room {
+  background: var(--amber-light);
+  color: var(--amber);
+}
+
+.badge-type.type-lab {
+  background: var(--gray-light);
+  color: var(--ink);
+}
+
+.space-card.type-cubicle {
+  border-top-color: var(--blue);
+}
+
+.space-card.type-room {
+  border-top-color: var(--amber);
+}
+
+.space-card.type-lab {
+  border-top-color: var(--muted);
+}
+
 .footnote {
   margin-top: 16px;
   font-size: 13px;

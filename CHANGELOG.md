@@ -6,6 +6,7 @@ Todas las versiones siguen [Versionado Semántico](https://semver.org/lang/es/).
 
 ### Agregado
 
+- Buscar espacios: cada tarjeta muestra el tipo de espacio con una etiqueta y un borde de color (UR-37).
 - PostgreSQL 16: migraciones en `backend/db/migrations`, comandos `npm run db:migrate` y `npm run db:seed`, y repositorio `pg-store` con la misma interfaz que el almacén en memoria. Con `DATABASE_URL` los datos se conservan al reiniciar el servidor (UR-34).
 - HU-01: inicio de sesión con correo institucional (`POST /api/v1/auth/login`), mensajes de CA-01.2 y CA-01.3, y pantalla de inicio de sesión.
 - HU-02: búsqueda de espacios disponibles por fecha, horario, tipo y capacidad (`GET /api/v1/spaces/available`), mensajes de CA-02.2 a CA-02.4 y pantalla Buscar espacios.
@@ -21,10 +22,12 @@ Todas las versiones siguen [Versionado Semántico](https://semver.org/lang/es/).
 
 - Archivos del backend en kebab-case y CI con tres jobs: convenciones (nombres de archivo y mensajes de commit), backend y frontend (UR-36).
 - Las contraseñas usan bcrypt asíncrono en lugar de scrypt síncrono (UR-35).
+- El CI del frontend ejecuta sus pruebas con `node --test` (UR-37).
 - El almacén de datos y los servicios de espacios y disponibilidad son asíncronos; el CI ejecuta las pruebas del backend contra un servicio `postgres:16` (UR-34).
 
 ### Corregido
 
+- Buscar espacios: al cambiar un filtro desaparecen el aviso y los resultados de la búsqueda anterior, y se ignora la respuesta de una búsqueda cuyos filtros cambiaron (UR-42).
 - El inicio de sesión ya no bloquea el servidor: con 10 inicios de sesión simultáneos la búsqueda llegaba a 4.9 s (UR-44).
 - `.env.example` usaba `INSTITUTIONAL_DOMAIN`; la API lee `INSTITUTIONAL_DOMAINS` (UR-45).
 
