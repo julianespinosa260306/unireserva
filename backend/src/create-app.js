@@ -4,19 +4,34 @@ const express = require('express');
 const authRoutes = require('./routes/auth-routes');
 const spaceRoutes = require('./routes/space-routes');
 const errorHandler = require('./middleware/error-handler');
+const config = require('./config');
 const { createStore } = require('./repositories/memory-store');
+const { createPgStore } = require('./repositories/pg-store');
+const { createPool } = require('./db/pool');
 const { createSeed } = require('./data/seed');
 const { toDateString } = require('./utils/time');
 
 const FRONTEND_DIST = path.join(__dirname, '..', '..', 'frontend', 'dist');
 
 /**
+ * Store used when none is given: PostgreSQL when DATABASE_URL is set; otherwise, seed
+ * data in memory, which is lost when the server stops.
+ * @returns {object} Data store.
+ */
+const defaultStore = () => {
+  if (config.databaseUrl) {
+    return createPgStore(createPool(config.databaseUrl));
+  }
+  return createStore(createSeed(toDateString(new Date())));
+};
+
+/**
  * Builds the Express application with its routes and its data store.
- * @param {{ store?: object }} [options] Store to use; by default, seed data in memory.
+ * @param {{ store?: object }} [options] Store to use; by default, defaultStore().
  * @returns {object} Express application.
  */
 const createApp = (options = {}) => {
-  const store = options.store || createStore(createSeed(toDateString(new Date())));
+  const store = options.store || defaultStore();
   const app = express();
 
   app.use(express.json());

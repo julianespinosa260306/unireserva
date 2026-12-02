@@ -23,4 +23,11 @@ describe('config', () => {
     expect(config.institutionalDomains).toEqual(['uno.mx', 'dos.mx']);
     expect(config.bcryptRounds).toBe(12);
   });
+
+  it('uses PostgreSQL only when DATABASE_URL is defined', () => {
+    const url = 'postgres://usuario:clave@localhost:5432/unireserva';
+
+    expect(loadConfig({ JWT_SECRET: 'x', DATABASE_URL: url }).databaseUrl).toBe(url);
+    expect(loadConfig({ JWT_SECRET: 'x' }).databaseUrl).toBeNull();
+  });
 });

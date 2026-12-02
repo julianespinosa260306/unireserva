@@ -2,7 +2,11 @@ const request = require('supertest');
 const { EMAILS, buildApp, bearer, loginAs, nextServiceDay, today } = require('../helpers');
 
 const AVAILABLE_URL = '/api/v1/spaces/available';
-const app = buildApp();
+let app;
+
+beforeAll(async () => {
+  app = await buildApp();
+});
 const day = nextServiceDay(today());
 
 const search = async (query) => {

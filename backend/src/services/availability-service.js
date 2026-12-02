@@ -59,13 +59,18 @@ const matchesFilters = (space, filters, busyIds) => {
  * @param {object} store Data store.
  * @param {object} filters date, start, end and, optionally, type and capacity.
  * @param {Date} [now] Current date and time; injectable for tests.
- * @returns {object[]} Available spaces sorted by name.
+ * @returns {Promise<object[]>} Available spaces sorted by name.
  */
-const findAvailable = (store, filters, now = new Date()) => {
+const findAvailable = async (store, filters, now = new Date()) => {
   const range = validateFilters(filters, now);
-  const occupied = [...store.listReservations(filters.date), ...store.listBlocks(filters.date)];
+  const [reservations, blocks, spaces] = await Promise.all([
+    store.listReservations(filters.date),
+    store.listBlocks(filters.date),
+    store.listSpaces(),
+  ]);
+  const occupied = [...reservations, ...blocks];
   const busyIds = occupied.filter((item) => isBusy(item, range)).map((item) => item.spaceId);
-  const available = store.listSpaces().filter((space) => matchesFilters(space, filters, busyIds));
+  const available = spaces.filter((space) => matchesFilters(space, filters, busyIds));
   return available.sort((a, b) => a.name.localeCompare(b.name, 'es'));
 };
 

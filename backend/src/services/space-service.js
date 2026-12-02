@@ -46,9 +46,10 @@ const validateSpace = (input) => {
 
 const sameName = (a, b) => a.trim().toLowerCase() === b.trim().toLowerCase();
 
-const assertUniqueName = (store, name, ownId) => {
+const assertUniqueName = async (store, name, ownId) => {
   const isTaken = (space) => space.id !== ownId && sameName(space.name, name);
-  if (store.listSpaces().some(isTaken)) {
+  const spaces = await store.listSpaces();
+  if (spaces.some(isTaken)) {
     throw new AppError(409, MESSAGES.duplicate, { fields: ['name'] });
   }
 };
@@ -56,10 +57,10 @@ const assertUniqueName = (store, name, ownId) => {
 /**
  * Lists the catalog sorted by name.
  * @param {object} store Data store.
- * @returns {object[]} Registered spaces.
+ * @returns {Promise<object[]>} Registered spaces.
  */
-const listSpaces = (store) => {
-  const spaces = store.listSpaces();
+const listSpaces = async (store) => {
+  const spaces = await store.listSpaces();
   return spaces.sort((a, b) => a.name.localeCompare(b.name, 'es'));
 };
 
@@ -67,11 +68,11 @@ const listSpaces = (store) => {
  * Registers a new space in the catalog (CA-06.1 and CA-06.2).
  * @param {object} store Data store.
  * @param {object} input Space form values.
- * @returns {object} Created space.
+ * @returns {Promise<object>} Created space.
  */
-const createSpace = (store, input) => {
+const createSpace = async (store, input) => {
   const values = validateSpace(input);
-  assertUniqueName(store, values.name);
+  await assertUniqueName(store, values.name);
   return store.insertSpace({ ...values, status: 'activo' });
 };
 
@@ -80,14 +81,14 @@ const createSpace = (store, input) => {
  * @param {object} store Data store.
  * @param {number} id Space id.
  * @param {object} input Space form values.
- * @returns {object} Updated space.
+ * @returns {Promise<object>} Updated space.
  */
-const updateSpace = (store, id, input) => {
-  if (!store.findSpaceById(id)) {
+const updateSpace = async (store, id, input) => {
+  if (!(await store.findSpaceById(id))) {
     throw new AppError(404, MESSAGES.notFound);
   }
   const values = validateSpace(input);
-  assertUniqueName(store, values.name, id);
+  await assertUniqueName(store, values.name, id);
   return store.updateSpace(id, values);
 };
 

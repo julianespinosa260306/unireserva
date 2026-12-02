@@ -9,7 +9,7 @@ let managerToken;
 let studentToken;
 
 beforeEach(async () => {
-  app = buildApp();
+  app = await buildApp();
   managerToken = await loginAs(app, EMAILS.manager);
   studentToken = await loginAs(app, EMAILS.student);
 });
@@ -65,5 +65,6 @@ describe('POST and PUT /api/v1/spaces (HU-06)', () => {
     expect(updated.status).toBe(200);
     expect(updated.body.data).toMatchObject({ id: 2, capacity: 4 });
     expect((await put(managerToken, 99, newSpace)).status).toBe(404);
+    expect((await put(managerToken, 'abc', newSpace)).status).toBe(404);
   });
 });

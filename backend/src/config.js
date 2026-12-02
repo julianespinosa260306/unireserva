@@ -38,6 +38,7 @@ const loadConfig = (env = process.env) => ({
   tokenTtlSeconds: 8 * 60 * 60,
   tokenSecret: tokenSecretFrom(env),
   bcryptRounds: Number(env.BCRYPT_ROUNDS) || 10,
+  databaseUrl: env.DATABASE_URL || null,
 });
 
 module.exports = { ...loadConfig(), loadConfig };

@@ -1,8 +1,8 @@
 const { login, isInstitutionalEmail, MESSAGES } = require('../../src/services/auth-service');
 const { verifyToken } = require('../../src/services/token-service');
-const { EMAILS, DEMO_PASSWORD, buildStore, rejectionOf } = require('../helpers');
+const { EMAILS, DEMO_PASSWORD, buildMemoryStore, rejectionOf } = require('../helpers');
 
-const store = buildStore('2026-12-02');
+const store = buildMemoryStore('2026-12-02');
 const attempt = (email, password) => rejectionOf(() => login(store, { email, password }));
 const wrongCredentials = { status: 401, message: MESSAGES.credentials };
 
