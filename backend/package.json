@@ -9,11 +9,14 @@
     "lint": "eslint src tests",
     "format": "prettier --write \"src/**/*.js\" \"tests/**/*.js\"",
     "format:check": "prettier --check \"src/**/*.js\" \"tests/**/*.js\" || (npm run format && git --no-pager diff && exit 1)",
-    "test": "jest --coverage"
+    "test": "jest --coverage",
+    "db:migrate": "node src/db/migrate.js",
+    "db:seed": "node src/db/seed-database.js"
   },
   "dependencies": {
     "bcrypt": "^6.0.0",
-    "express": "^4.21.2"
+    "express": "^4.21.2",
+    "pg": "^8.23.1"
   },
   "devDependencies": {
     "eslint": "^8.57.1",
@@ -23,20 +26,5 @@
     "jest": "^29.7.0",
     "prettier": "^3.3.3",
     "supertest": "^7.0.0"
-  },
-  "jest": {
-    "testEnvironment": "node",
-    "collectCoverageFrom": [
-      "src/**/*.js",
-      "!src/server.js"
-    ],
-    "coverageThreshold": {
-      "./src/services/": {
-        "statements": 70,
-        "branches": 70,
-        "functions": 70,
-        "lines": 70
-      }
-    }
   }
 }

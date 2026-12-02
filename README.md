@@ -33,7 +33,7 @@ docs/         Prototipo de alta fidelidad y documentación
 | HU-02 Consultar espacios | `GET /api/v1/spaces/available` con fecha, horario, tipo y capacidad; excluye reservaciones y bloqueos; pantalla Buscar espacios. |
 | HU-06 Registrar y editar espacios | `GET`, `POST` y `PUT /api/v1/spaces` (alta y edición solo para el rol encargado); pantalla Catálogo de espacios. |
 
-En este incremento los datos viven **en memoria** con datos semilla (`backend/src/data/seed.js`) y se reinician al detener el servidor. La migración a PostgreSQL está planeada para el Sprint 2.
+**Datos.** Desde el Sprint 2 la API usa PostgreSQL cuando existe `DATABASE_URL`, y los datos se conservan al reiniciar el servidor. Sin esa variable usa los datos semilla en memoria (`backend/src/data/seed.js`), que se reinician al detener el servidor; así se puede probar sin instalar una base de datos.
 
 ## Cómo ejecutarlo
 
@@ -54,6 +54,32 @@ npm run dev
 ```
 
 Para servir todo desde el puerto 3000, ejecuta `npm run build` en `frontend` y luego `JWT_SECRET=un-secreto-largo npm start` en `backend`. Las variables disponibles están en `.env.example`.
+
+### Con PostgreSQL
+
+Requisito: PostgreSQL 16. Con Docker se puede levantar así:
+
+```bash
+docker run -d --name unireserva-db -p 5432:5432 \
+  -e POSTGRES_USER=unireserva -e POSTGRES_PASSWORD=unireserva -e POSTGRES_DB=unireserva postgres:16
+
+cd backend
+export DATABASE_URL=postgres://unireserva:unireserva@localhost:5432/unireserva
+export JWT_SECRET=un-secreto-largo
+npm run db:migrate           # crea las tablas de db/migrations y anota cada una en schema_migrations
+npm run db:seed              # carga los datos semilla solo si la base no tiene usuarios
+npm run db:seed -- --reset   # vacía las tablas y vuelve a cargar los datos semilla
+npm start
+```
+
+Las tablas y columnas van en snake_case (`users`, `spaces`, `reservations`, `blocks`). Para un cambio de esquema se agrega un archivo nuevo en `db/migrations` (por ejemplo `002-...sql`); nunca se edita uno ya aplicado.
+
+Las pruebas usan PostgreSQL solo si existe `TEST_DATABASE_URL`, una base aparte, porque la vacían y la vuelven a llenar en cada prueba. Sin esa variable usan el almacén en memoria:
+
+```bash
+createdb -h localhost -U unireserva unireserva_test
+TEST_DATABASE_URL=postgres://unireserva:unireserva@localhost:5432/unireserva_test npm test
+```
 
 ### Cuentas de prueba
 

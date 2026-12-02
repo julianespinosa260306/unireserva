@@ -25,6 +25,22 @@ jobs:
   backend:
     name: Backend (lint, formato y pruebas)
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: unireserva
+          POSTGRES_PASSWORD: unireserva
+          POSTGRES_DB: unireserva_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U unireserva"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DB_URL: postgres://unireserva:unireserva@localhost:5432/unireserva_test
     defaults:
       run:
         working-directory: backend
@@ -41,8 +57,14 @@ jobs:
         run: npm run lint
       - name: Prettier
         run: npm run format:check
-      - name: Pruebas con cobertura
-        run: npm test
+      - name: Migraciones de PostgreSQL
+        run: DATABASE_URL=$DB_URL npm run db:migrate
+      - name: Datos semilla (la segunda vez no debe cargarlos de nuevo)
+        run: |
+          DATABASE_URL=$DB_URL JWT_SECRET=solo-para-ci npm run db:seed | grep "Datos semilla cargados"
+          DATABASE_URL=$DB_URL JWT_SECRET=solo-para-ci npm run db:seed | grep "ya tenía datos"
+      - name: Pruebas con cobertura (unitarias en memoria, integración en PostgreSQL)
+        run: TEST_DATABASE_URL=$DB_URL npm test
 
   frontend:
     name: Frontend (formato y compilación)

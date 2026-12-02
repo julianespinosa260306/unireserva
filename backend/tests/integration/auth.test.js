@@ -2,7 +2,11 @@ const request = require('supertest');
 const { EMAILS, DEMO_PASSWORD, buildApp } = require('../helpers');
 
 const LOGIN_URL = '/api/v1/auth/login';
-const app = buildApp();
+let app;
+
+beforeAll(async () => {
+  app = await buildApp();
+});
 
 const login = (email, password) => request(app).post(LOGIN_URL).send({ email, password });
 
