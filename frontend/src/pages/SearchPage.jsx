@@ -1,31 +1,48 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Alert from '../components/Alert.jsx';
 import Field from '../components/Field.jsx';
+import ConfirmReservation from '../components/ConfirmReservation.jsx';
 import { api } from '../api.js';
 import { longDate, nextServiceDay, timeOptions, todayString } from '../dates.js';
 import { changeFilter, finishSearch, initialSearch, typeClass } from '../search-state.js';
+import { canReserve } from '../reservations.js';
 
 const TYPES = ['Cubículo', 'Sala', 'Laboratorio'];
 const CAPACITIES = [1, 2, 4, 6, 8, 10, 20, 30];
 const STARTS = timeOptions(7, 20.5);
 const ENDS = timeOptions(7.5, 21);
 
-/** Search screen (HU-02), based on screen 2 of the approved prototype. */
-export default function SearchPage({ token, onSessionExpired }) {
+/**
+ * Search screen (HU-02), based on screen 2 of the approved prototype. Students and
+ * teachers reserve from each card (HU-03).
+ */
+export default function SearchPage({ token, user, onSessionExpired }) {
   const [search, setSearch] = useState(() => initialSearch(nextServiceDay()));
   const [loading, setLoading] = useState(false);
+  const [selected, setSelected] = useState(null);
+  const [notice, setNotice] = useState('');
+  const [mine, setMine] = useState(null);
   const { filters, result, error } = search;
+  const reserver = canReserve(user?.role);
+
+  const loadMine = () => {
+    if (reserver)
+      api('/reservations/mine', { token })
+        .then(setMine)
+        .catch(() => setMine(null));
+  };
+
+  useEffect(loadMine, []);
 
   const pastDate = filters.date < todayString();
   // Changing any filter clears the alert and the results of the previous search (UR-42).
   const update = (name) => (event) => {
     const { value } = event.target;
+    setNotice('');
     setSearch((state) => changeFilter(state, name, value));
   };
 
-  const handleSearch = async (event) => {
-    event.preventDefault();
-    const requested = filters;
+  const runSearch = async (requested) => {
     setSearch((state) => ({ ...state, error: '' }));
     setLoading(true);
     try {
@@ -38,6 +55,22 @@ export default function SearchPage({ token, onSessionExpired }) {
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleSearch = (event) => {
+    event.preventDefault();
+    setNotice('');
+    runSearch(filters);
+  };
+
+  // After a reservation the space leaves the results and the active count changes.
+  const handleConfirmed = (reservation) => {
+    setSelected(null);
+    setNotice(
+      `Reservación confirmada. Folio ${reservation.folio}. La encuentras en Mis reservaciones.`,
+    );
+    loadMine();
+    runSearch(result ? result.filters : filters);
   };
 
   return (
@@ -92,12 +125,23 @@ export default function SearchPage({ token, onSessionExpired }) {
         </button>
       </form>
       <Alert>{error}</Alert>
-      {result && <Results {...result} />}
+      <Alert type="success">{notice}</Alert>
+      {result && <Results {...result} reserver={reserver} onReserve={setSelected} />}
+      {selected && (
+        <ConfirmReservation
+          space={selected}
+          filters={result.filters}
+          mine={mine}
+          token={token}
+          onClose={() => setSelected(null)}
+          onConfirmed={handleConfirmed}
+        />
+      )}
     </>
   );
 }
 
-function Results({ spaces, filters }) {
+function Results({ spaces, filters, reserver, onReserve }) {
   if (spaces.length === 0) {
     return <Alert type="info">No hay espacios disponibles en este horario</Alert>;
   }
@@ -131,8 +175,9 @@ function Results({ spaces, filters }) {
               <button
                 type="button"
                 className="button"
-                disabled
-                title="Se habilita en el Sprint 2 (HU-03)"
+                disabled={!reserver}
+                title={reserver ? '' : 'Solo estudiantes y docentes pueden reservar'}
+                onClick={() => onReserve(space)}
               >
                 Reservar
               </button>
@@ -140,7 +185,6 @@ function Results({ spaces, filters }) {
           </article>
         ))}
       </div>
-      <p className="footnote">La reservación se habilita en el Sprint 2 (HU-03).</p>
     </section>
   );
 }

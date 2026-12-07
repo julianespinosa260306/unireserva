@@ -3,15 +3,23 @@ import TopBar from './components/TopBar.jsx';
 import LoginPage from './pages/LoginPage.jsx';
 import SearchPage from './pages/SearchPage.jsx';
 import CatalogPage from './pages/CatalogPage.jsx';
+import MyReservationsPage from './pages/MyReservationsPage.jsx';
 import { loadSession, saveSession, clearSession } from './session.js';
 
-// Sections of increment 1. Reservations (HU-03 and HU-04) arrive in Sprint 2.
+// Sections by role. Students and teachers reserve and see Mis reservaciones (HU-03).
 const TABS = {
   catalog: { id: 'catalog', label: 'Catálogo de espacios' },
   search: { id: 'search', label: 'Buscar espacios' },
+  mine: { id: 'mine', label: 'Mis reservaciones' },
 };
 
-const tabsFor = (role) => (role === 'encargado' ? [TABS.catalog, TABS.search] : [TABS.search]);
+const tabsFor = (role) => {
+  if (role === 'encargado') return [TABS.catalog, TABS.search];
+  if (role === 'estudiante' || role === 'docente') return [TABS.search, TABS.mine];
+  return [TABS.search];
+};
+
+const PAGES = { catalog: CatalogPage, search: SearchPage, mine: MyReservationsPage };
 
 export default function App() {
   const [session, setSession] = useState(loadSession);
@@ -30,7 +38,8 @@ export default function App() {
 
   if (!session) return <LoginPage onLogin={handleLogin} />;
 
-  const pageProps = { token: session.token, onSessionExpired: handleLogout };
+  const pageProps = { token: session.token, user: session.user, onSessionExpired: handleLogout };
+  const Page = PAGES[section] || SearchPage;
   return (
     <div className="app">
       <TopBar
@@ -41,7 +50,7 @@ export default function App() {
         onLogout={handleLogout}
       />
       <main className="page">
-        {section === 'catalog' ? <CatalogPage {...pageProps} /> : <SearchPage {...pageProps} />}
+        <Page key={section} {...pageProps} />
       </main>
     </div>
   );
