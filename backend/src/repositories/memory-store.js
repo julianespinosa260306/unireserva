@@ -18,8 +18,9 @@ const spaceOperations = (data) => {
       if (index === -1) {
         return null;
       }
-      data.spaces[index] = { ...data.spaces[index], ...changes, id };
-      return copy(data.spaces[index]);
+      const updated = { ...data.spaces[index], ...changes, id };
+      data.spaces.splice(index, 1, updated);
+      return copy(updated);
     },
   };
 };
