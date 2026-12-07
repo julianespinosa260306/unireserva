@@ -31,6 +31,7 @@ docs/         Prototipo de alta fidelidad y documentación
 |---|---|
 | HU-01 Iniciar sesión | `POST /api/v1/auth/login` con dominio institucional, contraseña con bcrypt y token JWT (HS256); pantalla de inicio de sesión. |
 | HU-02 Consultar espacios | `GET /api/v1/spaces/available` con fecha, horario, tipo y capacidad; excluye reservaciones y bloqueos; pantalla Buscar espacios. |
+| HU-03 Reservar un espacio | `POST /api/v1/reservations` (estudiante o docente) con duración máxima de 2 horas, sin empalmes y con máximo 2 reservaciones activas; `GET /api/v1/reservations/mine`; pantallas Confirmar reservación y Mis reservaciones. |
 | HU-06 Registrar y editar espacios | `GET`, `POST` y `PUT /api/v1/spaces` (alta y edición solo para el rol encargado); pantalla Catálogo de espacios. |
 
 **Datos.** Desde el Sprint 2 la API usa PostgreSQL cuando existe `DATABASE_URL`, y los datos se conservan al reiniciar el servidor. Sin esa variable usa los datos semilla en memoria (`backend/src/data/seed.js`), que se reinician al detener el servidor; así se puede probar sin instalar una base de datos.

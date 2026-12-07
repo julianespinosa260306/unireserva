@@ -6,6 +6,7 @@ Todas las versiones siguen [Versionado Semántico](https://semver.org/lang/es/).
 
 ### Agregado
 
+- HU-03 Reservar un espacio: `POST /api/v1/reservations` y `GET /api/v1/reservations/mine` con CA-03.1 a CA-03.4, migración 002 (estado "confirmada"), pantallas Confirmar reservación y Mis reservaciones, y prueba Cypress (UR-58, UR-59 y UR-60).
 - Blueprint de Render (`render.yaml`) para el ambiente de staging con PostgreSQL 16 (UR-38).
 - Pruebas de extremo a extremo con Cypress para los 4 pasos de la demostración; el CI las ejecuta en un job nuevo (UR-39).
 - Buscar espacios: cada tarjeta muestra el tipo de espacio con una etiqueta y un borde de color (UR-37).
