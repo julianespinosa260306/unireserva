@@ -1,5 +1,44 @@
 const copy = (item) => ({ ...item });
 
+const nextId = (items) => Math.max(0, ...items.map((item) => item.id)) + 1;
+
+/** Catalog operations (HU-06) over the in-memory data. */
+const spaceOperations = (data) => {
+  const findSpace = (id) => data.spaces.find((space) => space.id === id);
+  return {
+    listSpaces: async () => data.spaces.map(copy),
+    findSpaceById: async (id) => (findSpace(id) ? copy(findSpace(id)) : null),
+    insertSpace: async (space) => {
+      const created = { ...space, id: nextId(data.spaces) };
+      data.spaces.push(created);
+      return copy(created);
+    },
+    updateSpace: async (id, changes) => {
+      const index = data.spaces.findIndex((space) => space.id === id);
+      if (index === -1) {
+        return null;
+      }
+      const updated = { ...data.spaces[index], ...changes, id };
+      data.spaces.splice(index, 1, updated);
+      return copy(updated);
+    },
+  };
+};
+
+/** Reservation and block operations (HU-02 and HU-03) over the in-memory data. */
+const reservationOperations = (data) => ({
+  listReservations: async (date) =>
+    data.reservations.filter((item) => item.date === date).map(copy),
+  listReservationsByUser: async (userId) =>
+    data.reservations.filter((item) => item.userId === userId).map(copy),
+  insertReservation: async (reservation) => {
+    const created = { ...reservation, id: nextId(data.reservations) };
+    data.reservations.push(created);
+    return copy(created);
+  },
+  listBlocks: async (date) => data.blocks.filter((item) => item.date === date).map(copy),
+});
+
 /**
  * In-memory data store, used when DATABASE_URL is not set and in the unit tests.
  * Its operations are async and return copies, like the PostgreSQL store
@@ -15,34 +54,23 @@ const createStore = (seed) => {
     reservations: seed.reservations.map(copy),
     blocks: seed.blocks.map(copy),
   };
-  let nextSpaceId = Math.max(0, ...data.spaces.map((space) => space.id)) + 1;
-  const findSpace = (id) => data.spaces.find((space) => space.id === id);
-
-  return {
+  let queue = Promise.resolve();
+  const store = {
     findUserByEmail: async (email) => {
       const user = data.users.find((item) => item.email === email);
       return user ? copy(user) : null;
     },
-    listSpaces: async () => data.spaces.map(copy),
-    findSpaceById: async (id) => (findSpace(id) ? copy(findSpace(id)) : null),
-    insertSpace: async (space) => {
-      const created = { ...space, id: nextSpaceId };
-      nextSpaceId += 1;
-      data.spaces.push(created);
-      return copy(created);
+    ...spaceOperations(data),
+    ...reservationOperations(data),
+    // Transactions run one after another, so two reservations cannot interleave.
+    transaction: (work) => {
+      const run = queue.then(() => work(store));
+      queue = run.catch(() => {});
+      return run;
     },
-    updateSpace: async (id, changes) => {
-      const index = data.spaces.findIndex((space) => space.id === id);
-      if (index === -1) {
-        return null;
-      }
-      data.spaces[index] = { ...data.spaces[index], ...changes, id };
-      return copy(data.spaces[index]);
-    },
-    listReservations: async (date) =>
-      data.reservations.filter((item) => item.date === date).map(copy),
-    listBlocks: async (date) => data.blocks.filter((item) => item.date === date).map(copy),
+    lockForReservation: async () => {},
   };
+  return store;
 };
 
 module.exports = { createStore };

@@ -520,13 +520,15 @@ select:focus-visible {
   font-size: 16px;
 }
 
-.catalog-list table {
+.catalog-list table,
+table.reservations {
   width: 100%;
   border-collapse: collapse;
   font-size: 14px;
 }
 
-.catalog-list th {
+.catalog-list th,
+table.reservations th {
   text-align: left;
   font-size: 13px;
   color: var(--muted);
@@ -534,7 +536,8 @@ select:focus-visible {
   padding: 10px 20px;
 }
 
-.catalog-list td {
+.catalog-list td,
+table.reservations td {
   padding: 12px 20px;
   border-top: 1px solid var(--line);
 }
@@ -576,4 +579,59 @@ select:focus-visible {
   .topbar {
     gap: 16px;
   }
+}
+
+/* Confirmar reservación (HU-03, pantalla 3 del prototipo). */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(26, 36, 51, 0.45);
+  z-index: 10;
+}
+
+.modal {
+  width: min(480px, 100%);
+  padding: 24px;
+}
+
+.modal .form-actions {
+  margin-top: 16px;
+}
+
+.modal h2 {
+  margin-top: 0;
+}
+
+.summary {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 8px 16px;
+  margin: 16px 0;
+}
+
+.summary dt {
+  color: var(--muted);
+}
+
+.summary dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+/* Estados que ya no ocupan el espacio en Mis reservaciones. */
+.badge-off {
+  background: var(--gray-light);
+  color: var(--muted);
+}
+
+.reservations-card .footnote {
+  padding: 0 20px 16px;
+}
+
+.reservations-card .empty {
+  padding: 0 20px 16px;
 }

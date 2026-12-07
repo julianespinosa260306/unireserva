@@ -38,6 +38,13 @@ const validateFilters = ({ date, start, end }, now) => {
   return range;
 };
 
+/**
+ * True when a reservation or block takes part of the range. Cancelled reservations do
+ * not occupy the space.
+ * @param {{ start: string, end: string, status?: string }} item Reservation or block.
+ * @param {{ start: number, end: number }} range Range in minutes.
+ * @returns {boolean} Whether the item occupies the range.
+ */
 const isBusy = (item, range) => {
   const itemRange = { start: toMinutes(item.start), end: toMinutes(item.end) };
   return item.status !== 'cancelada' && overlaps(range, itemRange);
@@ -74,4 +81,4 @@ const findAvailable = async (store, filters, now = new Date()) => {
   return available.sort((a, b) => a.name.localeCompare(b.name, 'es'));
 };
 
-module.exports = { findAvailable, validateFilters, MESSAGES };
+module.exports = { findAvailable, validateFilters, isBusy, MESSAGES };

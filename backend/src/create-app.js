@@ -3,6 +3,7 @@ const path = require('path');
 const express = require('express');
 const authRoutes = require('./routes/auth-routes');
 const spaceRoutes = require('./routes/space-routes');
+const reservationRoutes = require('./routes/reservation-routes');
 const errorHandler = require('./middleware/error-handler');
 const config = require('./config');
 const { createStore } = require('./repositories/memory-store');
@@ -40,6 +41,7 @@ const createApp = (options = {}) => {
   });
   app.use('/api/v1/auth', authRoutes(store));
   app.use('/api/v1/spaces', spaceRoutes(store));
+  app.use('/api/v1/reservations', reservationRoutes(store));
   app.use('/api', (req, res) => {
     res.status(404).json({ data: null, error: { message: 'Ruta no encontrada' } });
   });
