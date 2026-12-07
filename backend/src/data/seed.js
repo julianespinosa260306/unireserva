@@ -70,8 +70,8 @@ const createSeed = (today) => {
     users: USERS.map((user) => ({ ...user, passwordHash: demoHash() })),
     spaces: SPACES,
     reservations: [
-      { ...slot(1, 2, day, '10:00', '12:00'), userId: 1, status: 'activa' },
-      { ...slot(2, 5, day, '11:00', '13:00'), userId: 2, status: 'activa' },
+      { ...slot(1, 2, day, '10:00', '12:00'), userId: 1, status: 'confirmada' },
+      { ...slot(2, 5, day, '11:00', '13:00'), userId: 2, status: 'confirmada' },
       { ...slot(3, 1, day, '08:00', '09:00'), userId: 1, status: 'cancelada' },
     ],
     blocks: [{ ...slot(1, 3, day, '07:00', '21:00'), reason: BLOCK_REASON }],

@@ -91,7 +91,7 @@ describe.each(stores)('%s store: reservations and blocks', (label, build) => {
       date: DAY,
       start: '10:00',
       end: '12:00',
-      status: 'activa',
+      status: 'confirmada',
     });
     expect(await holder.store.listReservations('2026-12-04')).toEqual([]);
   });
@@ -106,6 +106,36 @@ describe.each(stores)('%s store: reservations and blocks', (label, build) => {
         end: '21:00',
         reason: 'Mantenimiento del aire acondicionado',
       },
+    ]);
+  });
+});
+
+describe.each(stores)('%s store: reservation writes (HU-03)', (label, build) => {
+  const holder = freshStore(build);
+  const mine = {
+    spaceId: 1,
+    userId: 2,
+    date: DAY,
+    start: '14:00',
+    end: '15:00',
+    status: 'confirmada',
+  };
+
+  it('inserts a reservation with the next id and lists it for its user', async () => {
+    const created = await holder.store.insertReservation(mine);
+
+    expect(created).toEqual({ ...mine, id: 4 });
+    expect(await holder.store.listReservationsByUser(2)).toEqual([
+      {
+        id: 2,
+        spaceId: 5,
+        userId: 2,
+        date: DAY,
+        start: '11:00',
+        end: '13:00',
+        status: 'confirmada',
+      },
+      created,
     ]);
   });
 });

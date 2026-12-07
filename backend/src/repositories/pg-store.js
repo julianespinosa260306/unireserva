@@ -1,4 +1,5 @@
 const AppError = require('../utils/app-error');
+const { inTransaction } = require('../db/pool');
 
 /** PostgreSQL error code for a repeated value in a unique index. */
 const UNIQUE_VIOLATION = '23505';
@@ -58,6 +59,33 @@ const listReservations = (db, date) =>
     [date],
   );
 
+const RESERVATION_COLUMNS = `${SLOT_COLUMNS}, user_id AS "userId", status`;
+
+const listReservationsByUser = (db, userId) =>
+  rowsOf(
+    db,
+    `SELECT ${RESERVATION_COLUMNS} FROM reservations WHERE user_id = $1 ORDER BY date, start_time`,
+    [userId],
+  );
+
+const insertReservation = (db, item) =>
+  firstRow(
+    db,
+    `INSERT INTO reservations (space_id, user_id, date, start_time, end_time, status)
+     VALUES ($1, $2, $3, $4, $5, $6) RETURNING ${RESERVATION_COLUMNS}`,
+    [item.spaceId, item.userId, item.date, item.start, item.end, item.status],
+  );
+
+/**
+ * Locks the user and the space rows until the transaction ends, so two reservations of
+ * the same space or the same user run one after another (CA-03.2 and CA-03.3). Always in
+ * the same order, user first, to avoid deadlocks.
+ */
+const lockForReservation = async (db, spaceId, userId) => {
+  await db.query('SELECT id FROM users WHERE id = $1 FOR UPDATE', [userId]);
+  await db.query('SELECT id FROM spaces WHERE id = $1 FOR UPDATE', [spaceId]);
+};
+
 const listBlocks = (db, date) =>
   rowsOf(db, `SELECT ${SLOT_COLUMNS}, reason FROM blocks WHERE date = $1 ORDER BY id`, [date]);
 
@@ -75,7 +103,12 @@ const createPgStore = (db) => ({
   insertSpace: (space) => insertSpace(db, space),
   updateSpace: (id, changes) => updateSpace(db, id, changes),
   listReservations: (date) => listReservations(db, date),
+  listReservationsByUser: (userId) => listReservationsByUser(db, userId),
+  insertReservation: (item) => insertReservation(db, item),
   listBlocks: (date) => listBlocks(db, date),
+  // db is the pool here; inside the transaction the store works with one client.
+  transaction: (work) => inTransaction(db, (client) => work(createPgStore(client))),
+  lockForReservation: (spaceId, userId) => lockForReservation(db, spaceId, userId),
 });
 
 module.exports = { createPgStore };
